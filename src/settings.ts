@@ -18,6 +18,15 @@ export interface ISettings {
   weeklyNoteFolder: string;
 
   localeOverride: ILocaleOverride;
+
+  // Holiday & Weekend Settings
+  holidayData: string;
+  holidayTextColor: string;
+  holidayBgColor: string;
+  satTextColor: string;
+  satBgColor: string;
+  sunTextColor: string;
+  sunBgColor: string;
 }
 
 const weekdays = [
@@ -42,6 +51,15 @@ export const defaultSettings = Object.freeze({
   weeklyNoteFolder: "",
 
   localeOverride: "system-default",
+
+  // Default Colors & Data
+  holidayData: "{}",
+  holidayTextColor: "#ff4444",
+  holidayBgColor: "transparent",
+  satTextColor: "#2e91ff",
+  satBgColor: "transparent",
+  sunTextColor: "#ff4444",
+  sunBgColor: "transparent",
 });
 
 export function appHasPeriodicNotesPluginLoaded(): boolean {
@@ -103,6 +121,12 @@ export class CalendarSettingsTab extends PluginSettingTab {
       text: "Advanced Settings",
     });
     this.addLocaleOverrideSetting();
+
+    this.containerEl.createEl("h3", {
+      text: "Holiday & Weekend Colors",
+    });
+    this.addHolidaySettings();
+    this.addWeekendSettings();
   }
 
   addDotThresholdSetting(): void {
@@ -235,5 +259,83 @@ export class CalendarSettingsTab extends PluginSettingTab {
           }));
         });
       });
+  }
+
+  addHolidaySettings(): void {
+    new Setting(this.containerEl)
+      .setName("Holiday Data (JSON)")
+      .setDesc('{"YYYY-MM-DD": "Holiday Name"}')
+      .addTextArea((text) =>
+        text
+          .setValue(this.plugin.options.holidayData)
+          .setPlaceholder('{"2026-01-01": "New Year\'s Day"}')
+          .onChange(async (value) => {
+            this.plugin.writeOptions(() => ({ holidayData: value }));
+          })
+      );
+
+    new Setting(this.containerEl)
+      .setName("Holiday Text Color")
+      .addColorPicker((color) =>
+        color
+          .setValue(this.plugin.options.holidayTextColor)
+          .onChange(async (value) => {
+            this.plugin.writeOptions(() => ({ holidayTextColor: value }));
+          })
+      );
+
+    new Setting(this.containerEl)
+      .setName("Holiday Background Color")
+      .addColorPicker((color) =>
+        color
+          .setValue(this.plugin.options.holidayBgColor)
+          .onChange(async (value) => {
+            this.plugin.writeOptions(() => ({ holidayBgColor: value }));
+          })
+      );
+  }
+
+  addWeekendSettings(): void {
+    // Saturday
+    new Setting(this.containerEl).setName("Saturday").setHeading();
+    new Setting(this.containerEl)
+      .setName("Saturday Text Color")
+      .addColorPicker((color) =>
+        color
+          .setValue(this.plugin.options.satTextColor)
+          .onChange(async (value) => {
+            this.plugin.writeOptions(() => ({ satTextColor: value }));
+          })
+      );
+    new Setting(this.containerEl)
+      .setName("Saturday Background Color")
+      .addColorPicker((color) =>
+        color
+          .setValue(this.plugin.options.satBgColor)
+          .onChange(async (value) => {
+            this.plugin.writeOptions(() => ({ satBgColor: value }));
+          })
+      );
+
+    // Sunday
+    new Setting(this.containerEl).setName("Sunday").setHeading();
+    new Setting(this.containerEl)
+      .setName("Sunday Text Color")
+      .addColorPicker((color) =>
+        color
+          .setValue(this.plugin.options.sunTextColor)
+          .onChange(async (value) => {
+            this.plugin.writeOptions(() => ({ sunTextColor: value }));
+          })
+      );
+    new Setting(this.containerEl)
+      .setName("Sunday Background Color")
+      .addColorPicker((color) =>
+        color
+          .setValue(this.plugin.options.sunBgColor)
+          .onChange(async (value) => {
+            this.plugin.writeOptions(() => ({ sunBgColor: value }));
+          })
+      );
   }
 }

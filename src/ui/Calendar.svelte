@@ -2,18 +2,17 @@
 
 <script lang="ts">
   import type { Moment } from "moment";
-  import {
-    Calendar as CalendarBase,
-    ICalendarSource,
-    configureGlobalMomentLocale,
-  } from "obsidian-calendar-ui";
+import {
+  Calendar as CalendarBase,
+  configureGlobalMomentLocale,
+} from "obsidian-calendar-ui";
+import type { ICalendarSource } from "obsidian-calendar-ui";
   import { onDestroy } from "svelte";
 
   import type { ISettings } from "src/settings";
   import { activeFile, dailyNotes, settings, weeklyNotes } from "./stores";
 
   let today: Moment;
-
   $: today = getToday($settings);
 
   export let displayedMonth: Moment = today;
@@ -24,6 +23,40 @@
   export let onClickWeek: (date: Moment, isMetaPressed: boolean) => boolean;
   export let onContextMenuDay: (date: Moment, event: MouseEvent) => boolean;
   export let onContextMenuWeek: (date: Moment, event: MouseEvent) => boolean;
+
+  // --- 祝日・週末のメタデータ生成 ---
+  $: holidaySource = {
+    getDailyMetadata: async (date: Moment) => {
+      const s = $settings;
+      const dateStr = date.format("YYYY-MM-DD");
+      const dayOfWeek = date.day(); // 0: 日曜, 6: 土曜
+      
+      let holidays = {};
+      try {
+        holidays = JSON.parse(s.holidayData || "{}");
+      } catch (e) {}
+      
+      const holidayName = holidays[dateStr];
+      const metadata: any = { classes: [], dataAttributes: {} };
+
+     if (holidayName) {
+      //祝日
+        metadata.classes.push("is-holiday");
+        // ブラウザ標準のツールチップ用
+        metadata.dataAttributes["title"] = holidayName; 
+        metadata.dataAttributes["style"] = `color: ${s.holidayTextColor} !important; background-color: ${s.holidayBgColor} !important;`;
+      } else if (dayOfWeek === 6) {
+        //土曜日
+        metadata.dataAttributes["style"] = `color: ${s.satTextColor} !important; background-color: ${s.satBgColor} !important;`;
+      } else if (dayOfWeek === 0) {
+        //日曜日
+        metadata.dataAttributes["style"] = `color: ${s.sunTextColor} !important; background-color: ${s.sunBgColor} !important;`;
+      }
+      return metadata;
+    }
+  } as ICalendarSource;
+
+  $: combinedSources = [...sources, holidaySource];
 
   export function tick() {
     today = window.moment();
@@ -36,14 +69,9 @@
     return window.moment();
   }
 
-  // 1 minute heartbeat to keep `today` reflecting the current day
   let heartbeat = setInterval(() => {
     tick();
-
-    const isViewingCurrentMonth = displayedMonth.isSame(today, "day");
-    if (isViewingCurrentMonth) {
-      // if it's midnight on the last day of the month, this will
-      // update the display to show the new month.
+    if (displayedMonth.isSame(today, "day")) {
       displayedMonth = today;
     }
   }, 1000 * 60);
@@ -54,7 +82,7 @@
 </script>
 
 <CalendarBase
-  {sources}
+  sources={combinedSources}
   {today}
   {onHoverDay}
   {onHoverWeek}
