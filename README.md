@@ -1,3 +1,12 @@
+# obsidian-calendar-plugin (Fork)
+
+This fork adds the ability to highlight weekends and holidays with custom colors.
+- **Holidays**: Define holiday dates and names via JSON in the settings.
+- **Weekends**: Support for distinct Saturday and Sunday coloring.
+- **Tooltips**: Hover over a holiday to see its name via the native `title` attribute.
+
+---
+
 # obsidian-calendar-plugin
 
 This plugin for [Obsidian](https://obsidian.md/) creates a simple Calendar view for visualizing and navigating between your daily notes.
