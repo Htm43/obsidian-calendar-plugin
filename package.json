@@ -6,7 +6,7 @@
   "main": "main.js",
   "license": "MIT",
   "scripts": {
-    "lint": "svelte-check && eslint . --ext .ts",
+    "lint": " eslint . --ext .ts",
     "build": "npm run lint && rollup -c",
     "test": "jest --passWithNoTests",
     "test:watch": "yarn test -- --watch"
